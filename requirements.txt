@@ -1,0 +1,9 @@
+fastapi[standard]
+uvicorn
+sqlalchemy
+pydantic
+pydantic-settings
+groq
+python-dotenv
+pytest
+httpx
