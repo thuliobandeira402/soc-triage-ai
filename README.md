@@ -158,4 +158,17 @@ pytest backend/testes/
 | `POST` | `/incidents/{id}/analyze`| Triggers the Groq AI agent to analyze the incident, link a playbook, and generate a containment plan. Returns `400 Bad Request` if the input is nonsensical or no playbook matches. |
 
 ---
+## 🤖 AI Usage Disclosure
+
+In compliance with the project requirements, Artificial Intelligence was utilized in two distinct ways—both as a core feature of the product and as a learning tool during the development lifecycle:
+
+### 1. As a Core Application Feature (Production)
+* **Reasoning Engine:** The platform integrates the **Groq API (`openai/gpt-oss-120b`)** to act as an autonomous SOC L1 Analyst. AI is strictly used as a deterministic classification engine: it ingests raw incident data and outputs structured JSON (`TriageDecision`) to map alerts to predefined local playbooks.
+
+### 2. As a Development Assistant (Mentorship)
+* **AI as a Private Tutor:** During development, generative AI was utilized as an interactive mentor and pair-programming partner. Instead of blindly delegating tasks and copy-pasting code ("100% vibecoding"), I used AI to explain complex architectural concepts, discuss trade-offs (e.g., Context Stuffing vs. RAG), and validate FastAPI/Pydantic best practices.
+* **Component Structuring & Testing:** AI assisted in brainstorming the tactical UI aesthetic for Tailwind CSS and reviewing the `pytest` suite, specifically helping to understand how to properly mock external API calls to keep the test environment isolated.
+
+---
+
 *Built as an AI Engineering and Application Security lab project.*
