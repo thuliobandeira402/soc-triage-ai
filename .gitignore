@@ -3,3 +3,4 @@ soc.db
 __pycache__/
 venv/
 test_soc.db
+.vscode
