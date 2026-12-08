@@ -15,8 +15,6 @@
 
 ## 📸 Visual Tour & Interface Gallery
 
-> 💡 *Tip: Replace these placeholders with the actual screenshots of your application.*
-
 | **1. Tactical Intake & KPI Dashboard** | **2. AI Triage & Containment Report** |
 | :---: | :---: |
 | ![Dashboard Overview](./docs/screenshots/dashboard.png) | ![AI Triage Report](./docs/screenshots/ai_triage.png) |
