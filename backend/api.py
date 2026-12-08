@@ -95,8 +95,11 @@ def analyze_incident(incident_id: int, db: Session = Depends(get_db)):
         playbooks=playbooks,
     )
 
+
     ids_validos = {p["id"] for p in playbooks}
     incident.playbook_id = decisao.playbook_id if decisao.playbook_id in ids_validos else None
+    if incident.playbook_id is None or decisao.ai_recommendation.strip() == "":
+        raise HTTPException(status_code=400, detail="O playbook escolhido pelo agente não é válido para este incidente, verifique a descrição do incidente e os playbooks criados.")
     incident.severity = decisao.severity
     incident.ai_recommendation = decisao.ai_recommendation
     incident.status = "Em Contenção"

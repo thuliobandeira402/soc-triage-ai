@@ -1,19 +1,19 @@
 const ESTILO_SEVERIDADE = {
   Crítica: {
-    bordaLateral: "border-l-red-500",
-    badge: "bg-red-500/15 text-red-400 border-red-500/40",
+    bordaLateral: "border-l-rose-500",
+    badge: "bg-rose-500/15 text-rose-300 border-rose-500/40",
   },
   Alta: {
-    bordaLateral: "border-l-orange-500",
-    badge: "bg-orange-500/15 text-orange-400 border-orange-500/40",
+    bordaLateral: "border-l-amber-500",
+    badge: "bg-amber-500/15 text-amber-300 border-amber-500/40",
   },
   Média: {
-    bordaLateral: "border-l-amber-400",
-    badge: "bg-amber-400/15 text-amber-300 border-amber-400/40",
+    bordaLateral: "border-l-sky-400",
+    badge: "bg-sky-500/15 text-sky-300 border-sky-500/40",
   },
   Baixa: {
     bordaLateral: "border-l-emerald-500",
-    badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/40",
+    badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
   },
 };
 
@@ -28,46 +28,47 @@ export default function IncidentCard({
   const estilo = ESTILO_SEVERIDADE[incident.severity] || ESTILO_SEVERIDADE.Média;
   const resolvido = incident.status === "Resolvido";
 
-  // Cruza o playbook_id do incidente com a lista de playbooks para mostrar o nome
   const playbookVinculado = playbooks.find(
     (pb) => pb.id === incident.playbook_id
   );
 
   return (
     <div
-      className={`border border-zinc-800 border-l-4 ${estilo.bordaLateral} bg-[#07090d] rounded-xl p-4 transition ${
-        resolvido ? "opacity-65" : ""
+      className={`border border-slate-800 border-l-4 ${estilo.bordaLateral} bg-[#111620] rounded-xl p-5 transition ${
+        resolvido ? "opacity-70" : ""
       }`}
     >
       {/* CABEÇALHO DO CARD */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-zinc-400 font-bold">
-            INCIDENT #{String(incident.id).padStart(3, "0")} //
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono text-xs text-slate-400 font-semibold">
+            INCIDENT #{String(incident.id).padStart(3, "0")}
           </span>
           <span
-            className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${estilo.badge}`}
+            className={`font-mono px-2.5 py-0.5 rounded-md border text-[11px] font-semibold uppercase ${estilo.badge}`}
           >
             {incident.severity}
           </span>
         </div>
 
         <span
-          className={`text-[11px] font-bold ${
+          className={`font-mono text-xs font-semibold ${
             incident.status === "Em Contenção"
-              ? "text-amber-400"
+              ? "text-amber-300"
               : resolvido
               ? "text-emerald-400"
-              : "text-cyan-400"
+              : "text-sky-400"
           }`}
         >
-          [ {incident.status.toUpperCase()} ]
+          ● {incident.status}
         </span>
       </div>
 
-      {/* TÍTULO E DESCRIÇÃO */}
-      <h3 className="text-sm font-bold text-white mb-1">{incident.title}</h3>
-      <p className="text-xs text-zinc-400 leading-relaxed mb-4">
+      {/* TÍTULO E DESCRIÇÃO EM SANS-SERIF LEGÍVEL */}
+      <h3 className="text-base font-semibold text-white mb-1.5">
+        {incident.title}
+      </h3>
+      <p className="text-sm text-slate-300 leading-relaxed mb-4">
         {incident.description}
       </p>
 
@@ -77,59 +78,59 @@ export default function IncidentCard({
           type="button"
           disabled={isAnalyzing}
           onClick={() => onAnalyze(incident.id)}
-          className="bg-cyan-400 hover:bg-cyan-300 disabled:bg-cyan-900 disabled:text-cyan-300 text-black font-bold text-[11px] px-3.5 py-2 rounded-lg tracking-wider transition cursor-pointer"
+          className="bg-sky-400 hover:bg-sky-300 disabled:bg-sky-900 disabled:text-sky-300 text-slate-950 font-semibold text-xs px-4 py-2 rounded-lg transition cursor-pointer"
         >
           {isAnalyzing
-            ? "ANALYZING // GROQ_AI..."
+            ? "Analisando com Groq AI..."
             : incident.ai_recommendation
-            ? "RE-ANALYZE WITH GROQ_AI"
-            : "ANALYZE WITH GROQ_AI // DISPATCH"}
+            ? "Reanalisar com Groq AI"
+            : "Analisar com Groq AI"}
         </button>
 
         {!resolvido && (
           <button
             type="button"
             onClick={() => onResolve(incident.id)}
-            className="border border-zinc-700 hover:border-emerald-500/60 hover:text-emerald-300 text-zinc-300 font-bold text-[11px] px-3.5 py-2 rounded-lg transition cursor-pointer"
+            className="border border-slate-700 hover:border-emerald-500/60 hover:text-emerald-300 text-slate-200 font-medium text-xs px-3.5 py-2 rounded-lg transition cursor-pointer"
           >
-            MARK AS RESOLVED
+            Marcar como Resolvido
           </button>
         )}
 
         <button
           type="button"
           onClick={() => onDelete(incident.id)}
-          className="border border-zinc-800 hover:border-red-500/60 hover:text-red-400 text-zinc-500 font-bold text-[11px] px-3 py-2 rounded-lg transition cursor-pointer ml-auto"
+          className="border border-slate-800 hover:border-rose-500/60 hover:text-rose-300 text-slate-400 font-medium text-xs px-3 py-2 rounded-lg transition cursor-pointer ml-auto"
         >
-          DELETE
+          Excluir
         </button>
       </div>
 
-      {/* BLOCO DE RELATÓRIO DA IA (SÓ APARECE QUANDO HOUVER RECOMENDAÇÃO) */}
+      {/* BLOCO DE RELATÓRIO DA IA */}
       {incident.ai_recommendation && (
-        <div className="mt-4 border border-cyan-500/30 bg-cyan-950/15 rounded-lg p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/20 pb-2 mb-2.5 text-[11px]">
-            <span className="text-cyan-400 font-bold">
-              ◈ AI TRIAGE REPORT // GPT-OSS-120B DISPATCH
+        <div className="mt-4 border border-sky-500/30 bg-[#0c1420] rounded-lg p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5 mb-3 text-xs">
+            <span className="font-mono text-sky-400 font-semibold">
+              ◈ RELATÓRIO DE TRIAGEM // GPT-OSS-120B
             </span>
-            <span className="text-zinc-300">
-              PLAYBOOK:{" "}
-              <strong className="text-white">
+            <span className="text-slate-300">
+              Playbook:{" "}
+              <strong className="text-white font-semibold">
                 {playbookVinculado
-                  ? `#${String(playbookVinculado.id).padStart(2, "0")} (${
+                  ? `#${String(playbookVinculado.id).padStart(2, "0")} — ${
                       playbookVinculado.title
-                    })`
+                    }`
                   : incident.playbook_id
                   ? `#${String(incident.playbook_id).padStart(2, "0")}`
-                  : "CUSTOM CONTAINMENT"}
+                  : "Contenção Geral"}
               </strong>
             </span>
           </div>
 
-          <p className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">
-            RECOMMENDED CONTAINMENT ACTION:
+          <p className="font-mono text-[11px] text-slate-400 uppercase tracking-wider mb-1.5">
+            Plano de Contenção Recomendado
           </p>
-          <p className="text-xs text-zinc-200 whitespace-pre-line leading-relaxed">
+          <p className="text-sm text-slate-100 whitespace-pre-line leading-relaxed">
             {incident.ai_recommendation}
           </p>
         </div>
