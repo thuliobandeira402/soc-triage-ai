@@ -45,7 +45,7 @@ RAG architectures (using Vector DBs like FAISS or Pinecone) are excellent for qu
 *   **Context Stuffing over Retrieval:** Because the total token count of the active playbook repository easily fits within the context window of modern LLMs, it is vastly more efficient and accurate to inject the entire playbook catalog directly into the system prompt. This guarantees 100% recall and avoids the complexity, latency, and tuning required for semantic search chunking and embedding generation.
 
 ### 2. Why not BERT / NLP Token Classification?
-In previous labs (like clinical NER extraction), BERT was chosen for strict, deterministic entity extraction.
+In previous labs that I did (like clinical NER extraction), BERT was chosen for strict, deterministic entity extraction.
 *   **Reasoning vs. Extraction:** Triage is not merely extracting IPs or payload strings; it requires *reasoning*. The system must understand that an event described as "svchost_upd.exe renaming files to .locked" maps to the "Ransomware" playbook, even if the word "ransomware" is never explicitly mentioned in the logs.
 *   **Zero-Shot Capability:** The `gpt-oss-120b` reasoning model excels at this zero-shot correlation, providing both the playbook mapping and adapting the containment steps to the specific context (e.g., automatically inserting the attacker's IP into the firewall block recommendation).
 
