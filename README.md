@@ -22,6 +22,16 @@
 
 ---
 
+## 🎯 The Problem & The Solution
+
+**The Problem:** 
+When a cyberattack occurs, SOC L1 analysts face a massive bottleneck. They receive raw alerts and logs from an active attack and waste critical minutes manually cross-referencing those logs with internal company manuals to figure out what to do. There is a severe lack of systems that facilitate the immediate triage of incidents right as they happen.
+
+**The Solution:** 
+SOC Triage AI solves this by providing a tactical dashboard where an AI Agent acts as the first responder. It instantly correlates the live attack logs with the correct internal playbook (the "First Aid" protocol) and generates an immediate, context-aware containment plan to stop the bleeding.
+
+---
+
 ## 🏗️ System Architecture & Stack
 
 The application is built on a modern, decoupled architecture ensuring high performance and clear separation of concerns:
