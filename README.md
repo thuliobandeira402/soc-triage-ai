@@ -160,7 +160,7 @@ pytest backend/testes/
 ---
 ## 🤖 AI Usage Disclosure
 
-In compliance with the project requirements, Artificial Intelligence was utilized in two distinct ways—both as a core feature of the product and as a learning tool during the development lifecycle:
+In compliance with the project requirements, Artificial Intelligence was utilized in two distinct ways, both as a core feature of the product and as a learning tool during the development lifecycle:
 
 ### 1. As a Core Application Feature (Production)
 * **Reasoning Engine:** The platform integrates the **Groq API (`openai/gpt-oss-120b`)** to act as an autonomous SOC L1 Analyst. AI is strictly used as a deterministic classification engine: it ingests raw incident data and outputs structured JSON (`TriageDecision`) to map alerts to predefined local playbooks.
