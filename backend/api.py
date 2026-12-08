@@ -1,12 +1,23 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from backend.database import get_db, Playbook, Incident
+from backend.database import get_db, Playbook, Incident, SessionLocal
 from backend.schemas import PlaybookCreate, PlaybookResponse, IncidentCreate, IncidentUpdate, IncidentResponse
 from backend.tools import buscar_playbooks
 from backend.agent import run_triage_agent
+from backend.default_playbooks import seed_default_playbooks
 
-app = FastAPI(title="SOC Incident triage API", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db = SessionLocal()
+    try:
+        seed_default_playbooks(db)
+    finally:
+        db.close()
+    yield
+
+app = FastAPI(title="SOC Incident triage API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
