@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+body {
+  background-color: #07090d;
+  color: #e4e4e7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
