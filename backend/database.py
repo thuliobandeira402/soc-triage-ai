@@ -14,6 +14,7 @@ class Playbook(Base):
     title = Column(String, nullable=False)
     category = Column(String, nullable=False)
     steps = Column(Text, nullable=False)
+    mitre_id = Column(String, nullable=True)  # Campo opcional para armazenar o ID do MITRE ATT&CK
 
 
 class Incident(Base):
@@ -25,6 +26,7 @@ class Incident(Base):
     severity = Column(String, nullable=False, default="Média")
     status = Column(String, nullable=False, default="Aberta")
     ai_recommendation = Column(Text, nullable=True)
+    iocs = Column(Text, nullable=True)
     playbook_id = Column(Integer, ForeignKey("playbooks.id"), nullable=True)
 
 Base.metadata.create_all(bind=engine)

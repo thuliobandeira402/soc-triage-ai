@@ -7,6 +7,9 @@ from backend.schemas import PlaybookCreate, PlaybookResponse, IncidentCreate, In
 from backend.tools import buscar_playbooks
 from backend.agent import run_triage_agent
 from backend.default_playbooks import seed_default_playbooks
+from backend.security import extract_iocs, detect_prompt_injection
+import json
+from backend.threat_intel import enrich_iocs
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -25,6 +28,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 @app.get("/playbooks", response_model=list[PlaybookResponse])
 def get_playbooks(db: Session = Depends(get_db)):
@@ -91,10 +95,34 @@ def delete_incident(incident_id: int, db: Session = Depends(get_db)):
 
 @app.post("/incidents/{incident_id}/analyze", response_model=IncidentResponse)
 def analyze_incident(incident_id: int, db: Session = Depends(get_db)):
+    # 1. Busca o incidente primeiro no banco
     incident = db.query(Incident).filter(Incident.id == incident_id).first()
     if not incident:
         raise HTTPException(status_code=404, detail="Incidente não encontrado")
 
+    # 2. Defesa contra Prompt Injection antes de qualquer processamento
+    if detect_prompt_injection(incident.description):
+        incident.status = "Bloqueado (tentativa de manipulação)"
+        incident.severity = "Crítica"
+        incident.ai_recommendation = (
+            "O log do incidente contém padrões suspeitos de injeção de prompt. "
+            "A análise automática foi bloqueada para evitar manipulação do agente."
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=400,
+            detail="O log do incidente contém padrões suspeitos de injeção de prompt. A análise automática foi bloqueada para evitar manipulação do agente.",
+        )
+
+    # 3. Extrai os IOCs e consulta reputação real no AbuseIPDB
+    iocs = extract_iocs(incident.description)
+    threat_intel = enrich_iocs(iocs)
+
+    # Salva IOCs + reputação do AbuseIPDB no banco para o frontend exibir depois
+    enriched_payload = {**iocs, "threat_intel": threat_intel["ip_reputation"]}
+    incident.iocs = json.dumps(enriched_payload, ensure_ascii=False)
+
+    # 4. Busca os playbooks e roda o agente na Groq
     playbooks = buscar_playbooks(db)
     if not playbooks:
         raise HTTPException(status_code=400, detail="Cadastre ao menos um playbook antes de analisar")
@@ -104,13 +132,18 @@ def analyze_incident(incident_id: int, db: Session = Depends(get_db)):
         incident_description=incident.description,
         current_severity=incident.severity,
         playbooks=playbooks,
+        iocs=iocs,
+        threat_intel=threat_intel,
     )
-
 
     ids_validos = {p["id"] for p in playbooks}
     incident.playbook_id = decisao.playbook_id if decisao.playbook_id in ids_validos else None
     if incident.playbook_id is None or decisao.ai_recommendation.strip() == "":
-        raise HTTPException(status_code=400, detail="O playbook escolhido pelo agente não é válido para este incidente, verifique a descrição do incidente e os playbooks criados.")
+        raise HTTPException(
+            status_code=400,
+            detail="O playbook escolhido pelo agente não é válido para este incidente, verifique a descrição do incidente e os playbooks criados.",
+        )
+
     incident.severity = decisao.severity
     incident.ai_recommendation = decisao.ai_recommendation
     incident.status = "Em Contenção"

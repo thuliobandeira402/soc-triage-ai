@@ -11,6 +11,7 @@ DEFAULT_PLAYBOOKS = [
             "3. Habilitar bloqueio temporário após múltiplas falhas (rate limiting/lockout) e exigir MFA. "
             "4. Auditar logs de autenticação bem-sucedida nas últimas 24h."
         ),
+        "mitre_id": "T1110"
     },
     {
         "title": "Resposta a SQL Injection",
@@ -21,6 +22,7 @@ DEFAULT_PLAYBOOKS = [
             "3. Auditar queries executadas no banco de dados durante a janela do ataque para identificar possível exfiltração. "
             "4. Escalar o endpoint vulnerável para refatoração com queries parametrizadas (Prepared Statements)."
         ),
+        "mitre_id": "T1190"
     },
     {
         "title": "Contenção de Ransomware e Isolamento de Host",
@@ -31,6 +33,7 @@ DEFAULT_PLAYBOOKS = [
             "3. Preservar memória RAM e imagem forense do disco antes de desligar a máquina. "
             "4. Validar integridade dos backups offline e revogar tokens de sessão do usuário afetado."
         ),
+        "mitre_id": "T1486"
     },
     {
         "title": "Mitigação de Phishing e Comprometimento de Credenciais",
@@ -41,6 +44,7 @@ DEFAULT_PLAYBOOKS = [
             "3. Revogar tokens OAuth/sessões ativas e redefinir credenciais dos usuários que interagiram com o link ou anexo. "
             "4. Varrer endpoints que baixaram anexos em busca de persistência."
         ),
+        "mitre_id": "T1566"
     },
 ]
 

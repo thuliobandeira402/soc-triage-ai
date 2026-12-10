@@ -1,10 +1,12 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Optional
+import json
 
 class PlaybookCreate(BaseModel):
     title: str = Field(..., min_length=3, max_length=500)
     category: str = Field(..., min_length=3, max_length=500)
     steps: str = Field(..., min_length=3)
+    mitre_id: Optional[str] = Field(None, min_length=3, max_length=500)
 
 class PlaybookResponse(PlaybookCreate):
     id: int
@@ -31,9 +33,18 @@ class IncidentResponse(BaseModel):
     severity: str
     status: str
     ai_recommendation: Optional[str]
+    iocs: Optional[dict] = None
     playbook_id: Optional[int]
 
+    @field_validator("iocs", mode="before")
+    @classmethod
+    def parse_iocs(cls, value):
+        if isinstance(value, str):
+            return json.loads(value)
+        return value
+
     model_config = ConfigDict(from_attributes=True)
+
 
 
 
