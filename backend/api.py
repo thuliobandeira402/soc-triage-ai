@@ -119,7 +119,7 @@ def analyze_incident(incident_id: int, db: Session = Depends(get_db)):
     threat_intel = enrich_iocs(iocs)
 
     # Salva IOCs + reputação do AbuseIPDB no banco para o frontend exibir depois
-    enriched_payload = {**iocs, "threat_intel": threat_intel["ip_reputation"]}
+    enriched_payload = {**iocs, "threat_intel": threat_intel["ip_reputation"], "hash_intel": threat_intel["hash_reputation"]}
     incident.iocs = json.dumps(enriched_payload, ensure_ascii=False)
 
     # 4. Busca os playbooks e roda o agente na Groq
