@@ -1,6 +1,28 @@
+# Segredos e variáveis de ambiente
 .env
-soc.db
-__pycache__/
+.env.*
+
+# Ambiente virtual Python
 venv/
-test_soc.db
+.venv/
+
+# Caches e binários Python / Pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Bancos de dados SQLite locais
+*.db
+*.sqlite3
+
+# Frontend (Node / Vite / React)
+node_modules/
+dist/
+.vite/
+
+# Configurações locais de editor e sistema
+.vscode/
+.DS_Store
+Thumbs.db
+
 .vscode

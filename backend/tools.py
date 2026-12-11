@@ -10,6 +10,7 @@ def buscar_playbooks(db: Session) -> list[dict]:
             "title": p.title,
             "category": p.category,
             "steps": p.steps,
+            "mitre_id": p.mitre_id
         }
         for p in playbooks
     ]
