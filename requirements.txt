@@ -7,3 +7,9 @@ groq
 python-dotenv
 pytest
 httpx
+langchain-core
+langchain-community
+langchain-huggingface
+faiss-cpu
+sentence-transformers
+requests

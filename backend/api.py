@@ -3,19 +3,20 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from backend.database import get_db, Playbook, Incident, SessionLocal
-from backend.schemas import PlaybookCreate, PlaybookResponse, IncidentCreate, IncidentUpdate, IncidentResponse
-from backend.tools import buscar_playbooks
-from backend.agent import run_triage_agent
+from backend.schemas import PlaybookCreate, PlaybookResponse, IncidentCreate, IncidentUpdate, IncidentResponse, StudyRequest, StudyResponse
+from backend.agent import run_triage_agent, run_study_agent
 from backend.default_playbooks import seed_default_playbooks
 from backend.security import extract_iocs, detect_prompt_injection
 import json
 from backend.threat_intel import enrich_iocs
+from backend.retriever import retrieve_top_playbooks, build_or_load_playbook_index
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         seed_default_playbooks(db)
+        build_or_load_playbook_index(db)
     finally:
         db.close()
     yield
@@ -44,6 +45,7 @@ def create_playbook(playbook: PlaybookCreate, db: Session = Depends(get_db)):
     db.add(novo)
     db.commit()
     db.refresh(novo)
+    build_or_load_playbook_index(db, force_rebuild=True)  # Rebuild the FAISS index after adding a new playbook
     return novo
 
 @app.get("/incidents", response_model=list[IncidentResponse])
@@ -122,11 +124,16 @@ def analyze_incident(incident_id: int, db: Session = Depends(get_db)):
     enriched_payload = {**iocs, "threat_intel": threat_intel["ip_reputation"], "hash_intel": threat_intel["hash_reputation"]}
     incident.iocs = json.dumps(enriched_payload, ensure_ascii=False)
 
-    # 4. Busca os playbooks e roda o agente na Groq
-    playbooks = buscar_playbooks(db)
+    # 4. Recupera via RAG (FAISS) apenas os 5 playbooks MITRE ATT&CK mais relevantes
+    playbooks = retrieve_top_playbooks(
+        db=db,
+        incident_title=incident.title,
+        incident_description=incident.description,
+        k=5,
+    )
     if not playbooks:
         raise HTTPException(status_code=400, detail="Cadastre ao menos um playbook antes de analisar")
-
+    
     decisao = run_triage_agent(
         incident_title=incident.title,
         incident_description=incident.description,
@@ -151,3 +158,18 @@ def analyze_incident(incident_id: int, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(incident)
     return incident
+
+
+# --- Study Endpoint ---
+@app.post("/study", response_model=StudyResponse)
+def study_vulnerability(req: StudyRequest, db: Session = Depends(get_db)):
+    playbooks = retrieve_top_playbooks(
+        db=db, 
+        incident_title=req.query, 
+        incident_description="", 
+        k=3
+    )
+    
+    answer = run_study_agent(req.query, playbooks)
+    
+    return StudyResponse(answer=answer, references=playbooks)

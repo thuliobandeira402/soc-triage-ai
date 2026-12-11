@@ -13,6 +13,13 @@ class PlaybookResponse(PlaybookCreate):
 
     model_config = ConfigDict(from_attributes=True)
 
+class StudyRequest(BaseModel):
+    query: str
+
+class StudyResponse(BaseModel):
+    answer: str
+    references: list[dict]
+
 class IncidentCreate(BaseModel):
     title: str = Field(..., min_length=3, max_length=500)
     description: str = Field(..., min_length=3)

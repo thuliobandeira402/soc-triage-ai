@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+faiss_mitre_index/
+enterprise-attack.json
